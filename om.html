@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>متجر - تصميم على طريقة Pull&Bear</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --accent:#111827; /* dark */
+      --accent-2:#ff4d6d; /* accent pink */
+      --muted:#6b7280;
+      --bg:#f5f7fa;
+      --card:#ffffff;
+      --radius:12px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;font-family: 'Montserrat', Arial, sans-serif;background:var(--bg);color:#111;direction:rtl;
+      -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+    }
+    a{color:inherit;text-decoration:none}
+
+    /* header */
+    header{
+      background:#fff;border-bottom:1px solid #e6e9ee;position:sticky;top:0;z-index:60;
+    }
+    .topbar{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:14px 20px;gap:12px}
+    .logo{font-weight:800;letter-spacing:1px;font-size:20px;color:var(--accent)}
+    .search{flex:1;margin:0 20px;display:flex;align-items:center;background:#f1f3f6;border-radius:999px;padding:6px 8px}
+    .search input{flex:1;border:0;background:transparent;padding:8px;font-size:14px}
+    .icons{display:flex;gap:10px;align-items:center}
+    .icon-btn{background:transparent;border:0;padding:8px;border-radius:8px;cursor:pointer;font-size:18px}
+    .badge{background:var(--accent-2);color:#fff;padding:2px 7px;border-radius:999px;font-size:12px;margin-left:6px}
+
+    /* hero */
+    .hero{max-width:1200px;margin:22px auto;padding:24px;background:linear-gradient(90deg, #fff 60%, rgba(255,77,109,0.04));border-radius:var(--radius);display:flex;gap:20px;align-items:center}
+    .hero-left{flex:1}
+    .hero h1{font-size:34px;margin:0 0 10px}
+    .hero p{margin:0 0 18px;color:var(--muted)}
+    .hero .cta{display:inline-block;padding:12px 18px;border-radius:10px;background:var(--accent-2);color:#fff;font-weight:700}
+    .hero-right{width:320px}
+    .hero-right img{width:100%;border-radius:10px;display:block}
+
+    /* layout */
+    .main{max-width:1200px;margin:20px auto;display:grid;grid-template-columns:260px 1fr;gap:20px;padding:0 20px}
+
+    /* sidebar */
+    .sidebar{background:var(--card);padding:16px;border-radius:12px;box-shadow:0 4px 16px rgba(16,24,40,0.04)}
+    .filter-title{font-weight:700;margin-bottom:10px}
+    .category-list{display:flex;flex-direction:column;gap:8px}
+    .category-item{padding:10px;border-radius:8px;cursor:pointer;color:var(--muted)}
+    .category-item.active{background:#111827;color:#fff}
+
+    /* products */
+    .products{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+    .card{background:var(--card);border-radius:12px;padding:12px;box-shadow:0 8px 20px rgba(16,24,40,0.04);display:flex;flex-direction:column;gap:8px}
+    .thumb{height:260px;border-radius:10px;overflow:hidden;background:#f2f4f7;display:flex;align-items:center;justify-content:center}
+    .thumb img{width:100%;height:100%;object-fit:cover}
+    .card h3{margin:6px 0 0;font-size:16px}
+    .price-row{display:flex;justify-content:space-between;align-items:center;margin-top:auto}
+    .price{font-weight:700}
+    .add-btn{background:var(--accent);color:#fff;border:0;padding:8px 10px;border-radius:8px;cursor:pointer}
+
+    /* cart drawer */
+    .cart-drawer{position:fixed;top:0;left:0;right:0;bottom:0;display:none;align-items:flex-end;justify-content:flex-end;z-index:100}
+    .cart-overlay{position:absolute;inset:0;background:rgba(0,0,0,0.4)}
+    .cart-panel{width:380px;background:#fff;height:100%;box-shadow:-8px 0 30px rgba(2,6,23,0.2);padding:20px;overflow:auto;border-radius:0 0 0 0}
+    .cart-item{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+    .cart-item img{width:64px;height:64px;object-fit:cover;border-radius:8px}
+    .cart-summary{margin-top:12px;border-top:1px dashed #e6e9ee;padding-top:12px}
+    .checkout-btn{display:block;width:100%;padding:12px;border-radius:10px;background:var(--accent-2);color:#fff;border:0;font-weight:700;margin-top:12px}
+
+    /* footer */
+    footer{max-width:1200px;margin:40px auto;padding:20px;color:var(--muted);text-align:center}
+
+    /* responsiveness */
+    @media(max-width:900px){
+      .main{grid-template-columns:1fr;padding:0 14px}
+      .sidebar{display:none}
+      .hero{flex-direction:column}
+      .hero-right{width:100%}
+    }
+
+  </style>
+</head>
+<body>
+  <!-- HEADER -->
+  <header>
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="icon-btn" onclick="toggleMenu()">☰</button>
+        <div class="logo">BRND</div>
+      </div>
+
+      <div class="search">
+        <input id="searchInput" placeholder="ابحث عن منتج أو فئة..." oninput="applyFilters()" />
+        <button class="icon-btn" onclick="document.getElementById('searchInput').focus()">🔍</button>
+      </div>
+
+      <div class="icons">
+        <button class="icon-btn" title="المفضلة">♡</button>
+        <button class="icon-btn" title="المشتريات" onclick="openCart()">🛒 <span id="cartBadge" class="badge">0</span></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-left">
+      <h1>تشكيلة موسمية جديدة</h1>
+      <p>اكتشف أحدث الملابس والإطلالات — تصميم شبابي، ألوان جريئة، وقطع مميزة للموسم.</p>
+      <a class="cta" href="#catalog" onclick="scrollToProducts()">تسوق الآن</a>
+    </div>
+    <div class="hero-right">
+      <img src="https://via.placeholder.com/420x520.png?text=New+Collection" alt="hero">
+    </div>
+  </section>
+
+  <!-- MAIN LAYOUT -->
+  <main class="main">
+    <aside class="sidebar">
+      <div class="filter-title">الأقسام</div>
+      <div class="category-list" id="categoryList"></div>
+
+      <div style="height:12px"></div>
+      <div class="filter-title">التصفية حسب السعر</div>
+      <input type="range" id="priceRange" min="0" max="1000" value="1000" oninput="applyFilters()">
+      <div style="display:flex;justify-content:space-between;margin-top:6px;color:var(--muted)"><small>0ج</small><small id="priceMax">1000ج</small></div>
+
+    </aside>
+
+    <section>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <h2 id="catalog">العروض المميزة</h2>
+        <div style="color:var(--muted)" id="resultCount">0 منتج</div>
+      </div>
+
+      <div class="products" id="productsGrid"></div>
+
+    </section>
+  </main>
+
+  <!-- CART DRAWER -->
+  <div class="cart-drawer" id="cartDrawer" aria-hidden="true">
+    <div class="cart-overlay" onclick="closeCart()"></div>
+    <div class="cart-panel">
+      <h3>سلة التسوق</h3>
+      <div id="cartItems"></div>
+      <div class="cart-summary">
+        <div style="display:flex;justify-content:space-between"><strong>المجموع</strong><strong id="cartTotal">0ج</strong></div>
+        <button class="checkout-btn" onclick="goToCheckout()">إتمام الشراء</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>تصميم توضيحي يشبه أنماط واجهة مواقع الأزياء — للاستخدام التعليمي فقط</footer>
+
+  <script>
+    /* ======= بيانات تجريبية للمنتجات ======= */
+    const PRODUCTS = [
+      {id:1,title:'تيشيرت سادة',price:120,category:'تيشيرتات',img:'https://via.placeholder.com/600x800.png?text=T-Shirt+1'},
+      {id:2,title:'جاكيت دنيم',price:420,category:'جاكيتات',img:'https://via.placeholder.com/600x800.png?text=Jacket+1'},
+      {id:3,title:'بنطلون جينز',price:350,category:'بنطلونات',img:'https://via.placeholder.com/600x800.png?text=Jeans+1'},
+      {id:4,title:'فستان صيفي',price:280,category:'فساتين',img:'https://via.placeholder.com/600x800.png?text=Dress+1'},
+      {id:5,title:'هودي كاجوال',price:260,category:'هوديز',img:'https://via.placeholder.com/600x800.png?text=Hoodie+1'},
+      {id:6,title:'حذاء رياضي',price:490,category:'أحذية',img:'https://via.placeholder.com/600x800.png?text=Sneakers+1'},
+      {id:7,title:'قميص مخطط',price:150,category:'قمصان',img:'https://via.placeholder.com/600x800.png?text=Shirt+1'},
+      {id:8,title:'تيشيرت جرافيك',price:170,category:'تيشيرتات',img:'https://via.placeholder.com/600x800.png?text=T-Shirt+2'},
+      {id:9,title:'شورت صيفي',price:95,category:'شورتات',img:'https://via.placeholder.com/600x800.png?text=Shorts+1'},
+      {id:10,title:'معطف صوفي',price:650,category:'معاطف',img:'https://via.placeholder.com/600x800.png?text=Coat+1'}
+    ];
+
+    /* ======= إدارة السلة ======= */
+    let cart = JSON.parse(localStorage.getItem('cart_v1')) || [];
+    const cartDrawer = document.getElementById('cartDrawer');
+
+    function saveCart(){ localStorage.setItem('cart_v1', JSON.stringify(cart)); updateCartUI(); }
+
+    function addToCart(id){
+      const prod = PRODUCTS.find(p=>p.id===id);
+      if(!prod) return;
+      cart.push({...prod});
+      saveCart();
+    }
+
+    function removeFromCart(idx){ cart.splice(idx,1); saveCart(); }
+
+    function updateCartUI(){
+      const container = document.getElementById('cartItems');
+      container.innerHTML='';
+      let total = 0;
+      cart.forEach((it,i)=>{
+        total += it.price;
+        const el = document.createElement('div'); el.className='cart-item';
+        el.innerHTML = `<img src="${it.img}" alt=""><div style=\"flex:1\"><div style=\"font-weight:700\">${it.title}</div><div style=\"color:var(--muted);font-size:13px\">${it.category}</div></div><div style=\"text-align:left\"><div style=\"font-weight:700;margin-bottom:6px\">${it.price}ج</div><button style=\"background:#eee;border:0;padding:6px 8px;border-radius:6px;cursor:pointer\" onclick=\"removeFromCart(${i})\">حذف</button></div>`;
+        container.appendChild(el);
+      });
+      document.getElementById('cartTotal').textContent = total + 'ج';
+      document.getElementById('cartBadge').textContent = cart.length;
+    }
+
+    function openCart(){ cartDrawer.style.display='flex'; cartDrawer.setAttribute('aria-hidden','false'); updateCartUI(); }
+    function closeCart(){ cartDrawer.style.display='none'; cartDrawer.setAttribute('aria-hidden','true'); }
+
+    function goToCheckout(){
+      // نحفظ السلة ونتجه لصفحة checkout بسيطة (يمكنك تعديل الرابط لاحقًا)
+      saveCart();
+      window.location.href = 'checkout.html';
+    }
+
+    /* ======= عرض المنتجات وفلاتر ======= */
+    const productsGrid = document.getElementById('productsGrid');
+    const categoryList = document.getElementById('categoryList');
+    const priceRange = document.getElementById('priceRange');
+    const priceMaxLabel = document.getElementById('priceMax');
+    const resultCount = document.getElementById('resultCount');
+
+    // build categories
+    const categories = ['الكل', ...Array.from(new Set(PRODUCTS.map(p=>p.category)))];
+    let activeCategory = 'الكل';
+
+    function renderCategories(){
+      categoryList.innerHTML='';
+      categories.forEach(cat=>{
+        const el = document.createElement('div'); el.className='category-item' + (cat===activeCategory? ' active':''); el.textContent=cat;
+        el.onclick = ()=>{ activeCategory = cat; document.querySelectorAll('.category-item').forEach(n=>n.classList.remove('active')); el.classList.add('active'); applyFilters(); }
+        categoryList.appendChild(el);
+      });
+    }
+
+    function renderProducts(items){
+      productsGrid.innerHTML='';
+      items.forEach(p=>{
+        const card = document.createElement('div'); card.className='card';
+        card.innerHTML = `
+          <div class="thumb"><img src="${p.img}" alt="${p.title}"></div>
+          <h3>${p.title}</h3>
+          <div style="color:var(--muted);font-size:13px">${p.category}</div>
+          <div class="price-row"><div class="price">${p.price}ج</div><button class="add-btn" onclick="addToCart(${p.id})">أضف</button></div>
+        `;
+        productsGrid.appendChild(card);
+      });
+      resultCount.textContent = items.length + ' منتج';
+    }
+
+    function applyFilters(){
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const maxPrice = Number(priceRange.value);
+      priceMaxLabel.textContent = maxPrice + 'ج';
+      let items = PRODUCTS.filter(p=>p.price <= maxPrice);
+      if(activeCategory!=='الكل') items = items.filter(p=>p.category===activeCategory);
+      if(q) items = items.filter(p=> (p.title + ' ' + p.category).toLowerCase().includes(q));
+      renderProducts(items);
+    }
+
+    /* init */
+    renderCategories();
+    priceRange.max = Math.max(...PRODUCTS.map(p=>p.price));
+    priceRange.value = priceRange.max;
+    applyFilters();
+    updateCartUI();
+
+    // small helpers
+    function scrollToProducts(){ document.getElementById('catalog').scrollIntoView({behavior:'smooth'}); }
+    function toggleMenu(){ alert('قائمة - هنا تقدر تضيف قائمة جانبية للجوّال (مثال توضيحي)'); }
+
+    // expose some functions to HTML buttons
+    window.addToCart = addToCart;
+    window.openCart = openCart;
+    window.closeCart = closeCart;
+    window.removeFromCart = removeFromCart;
+    window.goToCheckout = goToCheckout;
+    window.applyFilters = applyFilters;
+    window.toggleMenu = toggleMenu;
+
+  </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>متجر الملابس</title>
+  <style>
+    body {margin:0; font-family:Arial, sans-serif; direction:rtl; background:#f8f8f8; color:#333;}
+    header {background:#111; color:#fff; padding:15px 30px; display:flex; justify-content:space-between; align-items:center;}
+    header h1 {margin:0; font-size:22px;}
+    nav a {color:#fff; margin:0 10px; text-decoration:none; font-weight:bold;}
+    nav a:hover {color:#f04;}
+    .hero {background:url('https://images.unsplash.com/photo-1521335629791-ce4aec67dd47?w=1600') center/cover no-repeat; color:#fff; text-align:center; padding:120px 20px;}
+    .hero h2 {font-size:40px; margin:0;}
+    .hero p {font-size:18px; margin-top:10px;}
+    .sections {display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:20px; padding:40px;}
+    .section {position:relative; border-radius:10px; overflow:hidden; cursor:pointer;}
+    .section img {width:100%; height:350px; object-fit:cover; display:block; transition:0.4s;}
+    .section:hover img {transform:scale(1.05);}
+    .section h3 {position:absolute; bottom:15px; right:15px; background:rgba(0,0,0,0.6); color:#fff; padding:10px 15px; border-radius:5px;}
+    footer {background:#111; color:#fff; text-align:center; padding:20px; margin-top:30px;}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🛍️ متجر الملابس</h1>
+    <nav>
+      <a href="index.html">الرئيسية</a>
+      <a href="men.html">رجالي</a>
+      <a href="women.html">حريمي</a>
+      <a href="shoes.html">أحذية</a>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <h2>موضة 2025 بين إيديك</h2>
+    <p>تسوق أجدد الموديلات الرجالي والحريمي</p>
+  </div>
+
+  <div class="sections">
+    <a href="men.html" class="section">
+      <img src="https://images.unsplash.com/photo-1617137968427-85924c800b05?w=800" alt="رجالي">
+      <h3>رجالي</h3>
+    </a>
+    <a href="women.html" class="section">
+      <img src="https://images.unsplash.com/photo-1520975922071-a7ca2a0d91c0?w=800" alt="حريمي">
+      <h3>حريمي</h3>
+    </a>
+    <a href="shoes.html" class="section">
+      <img src="https://images.unsplash.com/photo-1528701800489-20be9c5f95e5?w=800" alt="أحذية">
+      <h3>أحذية</h3>
+    </a>
+  </div>
+
+  <footer>
+    <p>© 2025 متجر الملابس - جميع الحقوق محفوظة</p>
+  </footer>
+</body>
+</html>
+<div class="sections">
+  <a href="men.html" class="section">
+    <img src="images/men.jpg" alt="رجالي">
+    <h3>رجالي</h3>
+  </a>
+  <a href="women.html" class="section">
+    <img src="images/women.jpg" alt="حريمي">
+    <h3>حريمي</h3>
+  </a>
+  <a href="shoes.html" class="section">
+    <img src="images/shoes.jpg" alt="أحذية">
+    <h3>أحذية</h3>
+  </a>
+</div>
+<!doctype html>
+<html lang="ar">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>منتج ملابس - مثال تجريبي</title>
+  <style>
+    body { font-family: Arial, "Noto Kufi Arabic", sans-serif; margin: 20px; direction: rtl; background:#f7f7f7; }
+    .product { display: grid; grid-template-columns: 1fr 320px; gap: 20px; align-items: start; }
+    .main-image { width: 100%; border: 1px solid #ddd; padding: 8px; background:#fff; }
+    .main-image img { width: 100%; height: auto; display: block; }
+    .thumbnails { display:flex; gap:10px; margin-top:10px; flex-wrap:wrap; }
+    .thumb { width:70px; height:90px; border:1px solid #ccc; cursor:pointer; background:#fff; display:flex; align-items:center; justify-content:center; }
+    .thumb img { max-width:100%; max-height:100%; display:block; }
+    .thumb.active { border-color:#007bff; box-shadow:0 0 6px rgba(0,123,255,0.25); }
+    .info { padding:15px; border:1px solid #eee; background:#fff; }
+    @media (max-width:900px){
+      .product { grid-template-columns: 1fr; }
+      .info { order:2; }
+    }
+  </style>
+</head>
+<body>
+
+<h1>تيشيرت رجالي - مثال تجريبي</h1>
+
+<div class="product">
+  <!-- صور -->
+  <div>
+    <div class="main-image">
+      <img id="mainImage"
+           src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80"
+           alt="تيشيرت أسود أمامي" loading="lazy">
+    </div>
+
+    <div class="thumbnails" id="thumbnails">
+      <div class="thumb active" data-full="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=1200&q=80">
+        <img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=200&q=50" alt="أمامي">
+      </div>
+      <div class="thumb" data-full="https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=1200&q=80">
+        <img src="https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=200&q=50" alt="جانبي">
+      </div>
+      <div class="thumb" data-full="https://images.unsplash.com/photo-1519682337058-a94d519337bc?auto=format&fit=crop&w=1200&q=80">
+        <img src="https://images.unsplash.com/photo-1519682337058-a94d519337bc?auto=format&fit=crop&w=200&q=50" alt="خلفي">
+      </div>
+    </div>
+  </div>
+
+  <!-- معلومات المنتج -->
+  <div class="info">
+    <h2>تيشيرت قطن 100%</h2>
+    <p>مقاسات: S, M, L, XL</p>
+    <p>السعر: 250 ج.م</p>
+    <button style="padding:10px 20px;background:#007bff;color:#fff;border:none;cursor:pointer;">
+      أضف للسلة
+    </button>
+  </div>
+</div>
+
+<script>
+  // تغيير الصورة الرئيسية عند الضغط على أي صورة مصغّرة
+  const mainImg = document.getElementById('mainImage');
+  document.getElementById('thumbnails').addEventListener('click', e => {
+    const thumb = e.target.closest('.thumb');
+    if (!thumb) return;
+    mainImg.src = thumb.dataset.full;
+    document.querySelectorAll('.thumb').forEach(t => t.classList.remove('active'));
+    thumb.classList.add('active');
+  });
+</script>
+
+</body>
+</html>
